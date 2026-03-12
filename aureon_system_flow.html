@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURÉON — System Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1f35;
+    --navy-mid: #1a3a5c;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f5f0e8;
+    --white: #ffffff;
+    --fragA: #f5c842;
+    --fragB: #e07820;
+    --fragC: #3a8fd4;
+    --mist: rgba(201,168,76,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    font-family: 'Montserrat', sans-serif;
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Starfield bg */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(26,58,92,0.7) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(201,168,76,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 30% 30% at 80% 20%, rgba(58,143,212,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 30px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 70px;
+    animation: fadeDown 0.8s ease both;
+  }
+  .header-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .header-title span { color: var(--gold); font-style: italic; }
+  .header-sub {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(245,240,232,0.4);
+    text-transform: uppercase;
+  }
+  .gold-line {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 20px auto 0;
+    opacity: 0.6;
+  }
+
+  /* Steps */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    opacity: 0;
+    transform: translateX(-20px);
+    animation: slideIn 0.6s ease forwards;
+    position: relative;
+  }
+
+  .step:nth-child(1)  { animation-delay: 0.2s; }
+  .step:nth-child(2)  { animation-delay: 0.35s; }
+  .step:nth-child(3)  { animation-delay: 0.5s; }
+  .step:nth-child(4)  { animation-delay: 0.65s; }
+  .step:nth-child(5)  { animation-delay: 0.8s; }
+  .step:nth-child(6)  { animation-delay: 0.95s; }
+  .step:nth-child(7)  { animation-delay: 1.1s; }
+  .step:nth-child(8)  { animation-delay: 1.25s; }
+
+  /* Vertical connector */
+  .step-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 56px;
+  }
+
+  .step-num {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--gold);
+    background: rgba(201,168,76,0.07);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .step:hover .step-num {
+    background: rgba(201,168,76,0.18);
+    box-shadow: 0 0 20px rgba(201,168,76,0.3);
+    transform: scale(1.08);
+  }
+
+  .connector {
+    width: 1px;
+    flex: 1;
+    min-height: 32px;
+    background: linear-gradient(to bottom, rgba(201,168,76,0.4), rgba(201,168,76,0.1));
+    margin: 6px 0;
+  }
+
+  .step:last-child .connector { display: none; }
+
+  /* Card */
+  .step-card {
+    flex: 1;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .step-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .step-card:hover {
+    background: rgba(255,255,255,0.055);
+    border-color: rgba(201,168,76,0.35);
+    transform: translateX(4px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  /* Color accent per section */
+  .s-phone::before  { background: var(--fragC); }
+  .s-blend::before  { background: var(--gold); }
+  .s-send::before   { background: rgba(201,168,76,0.6); }
+  .s-bottle::before { background: #8ab8d4; }
+  .s-pump::before   { background: var(--fragB); }
+  .s-mix::before    { background: linear-gradient(to bottom, var(--fragA), var(--fragB), var(--fragC)); }
+  .s-spray::before  { background: var(--white); }
+  .s-report::before { background: #7ec8a0; }
+
+  .step-tag {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 6px;
+  }
+
+  .step-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .step-desc {
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.65);
+    font-weight: 300;
+  }
+
+  .step-desc strong {
+    color: rgba(245,240,232,0.9);
+    font-weight: 600;
+  }
+
+  /* Pill badges */
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .pill {
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 4px 11px;
+    border-radius: 20px;
+    border: 1px solid;
+    font-weight: 600;
+  }
+  .pill-blue   { color: var(--fragC); border-color: rgba(58,143,212,0.4); background: rgba(58,143,212,0.08); }
+  .pill-gold   { color: var(--gold-light); border-color: rgba(201,168,76,0.4); background: rgba(201,168,76,0.08); }
+  .pill-orange { color: var(--fragB); border-color: rgba(224,120,32,0.4); background: rgba(224,120,32,0.08); }
+  .pill-green  { color: #7ec8a0; border-color: rgba(126,200,160,0.4); background: rgba(126,200,160,0.08); }
+  .pill-white  { color: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); }
+
+  /* Fragrance visual */
+  .frag-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+    height: 36px;
+  }
+  .frag-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .frag-bar {
+    width: 28px;
+    border-radius: 3px 3px 0 0;
+    transition: height 0.5s ease;
+  }
+  .frag-label {
+    font-size: 9px;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  /* BLE packet visual */
+  .ble-packet {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(58,143,212,0.1);
+    border: 1px solid rgba(58,143,212,0.25);
+    border-radius: 6px;
+    padding: 7px 14px;
+    margin-top: 12px;
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    color: #7ab8e0;
+    letter-spacing: 1px;
+  }
+  .ble-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--fragC);
+    animation: blink 1.2s ease-in-out infinite;
+  }
+
+  /* Spray visual */
+  .spray-visual {
+    display: flex;
+    gap: 5px;
+    margin-top: 12px;
+    align-items: center;
+  }
+  .spray-drop {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    opacity: 0;
+    animation: sprayDrop 2s ease-in-out infinite;
+  }
+  .spray-drop:nth-child(1) { background: var(--fragA); animation-delay: 0s; }
+  .spray-drop:nth-child(2) { background: var(--fragB); animation-delay: 0.2s; }
+  .spray-drop:nth-child(3) { background: var(--fragC); animation-delay: 0.4s; }
+  .spray-drop:nth-child(4) { background: var(--fragA); animation-delay: 0.6s; }
+  .spray-drop:nth-child(5) { background: var(--gold-light); animation-delay: 0.8s; }
+  .spray-drop:nth-child(6) { background: var(--fragC); animation-delay: 1.0s; }
+  .spray-text {
+    font-size: 11px;
+    color: rgba(245,240,232,0.5);
+    margin-left: 8px;
+    font-style: italic;
+  }
+
+  /* Section dividers */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 10px 0 20px 84px;
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards;
+  }
+  .section-divider:nth-of-type(1) { animation-delay: 0.3s; }
+  .section-divider:nth-of-type(2) { animation-delay: 0.7s; }
+  .section-divider:nth-of-type(3) { animation-delay: 1.1s; }
+
+  .div-label {
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.5;
+    white-space: nowrap;
+  }
+  .div-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(201,168,76,0.1);
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+  @keyframes sprayDrop {
+    0%   { opacity: 0; transform: translate(0,0) scale(0.5); }
+    30%  { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(calc(var(--dx,8px)), calc(var(--dy,-14px))) scale(1.3); }
+  }
+  .spray-drop:nth-child(1) { --dx: 12px; --dy: -18px; }
+  .spray-drop:nth-child(2) { --dx: 4px;  --dy: -22px; }
+  .spray-drop:nth-child(3) { --dx: -5px; --dy: -16px; }
+  .spray-drop:nth-child(4) { --dx: 18px; --dy: -10px; }
+  .spray-drop:nth-child(5) { --dx: -8px; --dy: -20px; }
+  .spray-drop:nth-child(6) { --dx: 6px;  --dy: -26px; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: rgba(201,168,76,0.4);
+    letter-spacing: 2px;
+    animation: fadeIn 1s ease 1.8s both;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-brand">Auréon · L'Architecture du Parfum</div>
+    <h1 class="header-title">System <span>Flow</span></h1>
+    <div class="header-sub">From Sensor to Scent — 8 Steps</div>
+    <div class="gold-line"></div>
+  </div>
+
+  <!-- Flow -->
+  <div class="flow">
+
+    <!-- DIVIDER: PHONE LAYER -->
+    <div class="section-divider">
+      <span class="div-label">Mobile Application</span>
+      <div class="div-line"></div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">1</div>
+        <div class="connector"></div>
+      </div>
+      <div class="step-card s-phone">
+        <div class="step-tag">Passive Sensing</div>
+        <div class="step-title">The Phone Reads Your World</div>
+        <div class="step-desc">
+          Without any user action, the app silently gathers context from signals already present on every smartphone:
+          <strong>time of day, GPS location, weather, step count, calendar events, music, heart rate</strong> (if wearable paired), and sleep quality from the previous night.
+        </div>
+        <div class="pills">
+          <span class="pill pill-blue">Clock & Calendar</span>
+          <span class="pill pill-blue">GPS Location</span>
+          <span class="pill pill-blue">Weather API</span>
+          <span class="pill pill-blue">Step Count</span>
+          <span class="pill pill-blue">Heart Rate</span>
+          <span class="pill pill-blue">Music Genre</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">2</div>
+        <div class="connector"></div>
+      </div>
+      <div class="step-card s-blend">
+        <div class="step-tag">AI Blend Engine</div>
+        <div class="step-title">The AI Computes the Perfect Ratio</div>
+        <div class="step-desc">
+          All signals feed a <strong>weighted scoring model</strong> running entirely on-device — no cloud, full privacy.
+          Each signal pushes the three fragrance channels up or down. The output is a blend ratio summing to 100%,
+          refined over time by the user's personal override history.
+        </div>
+        <div class="frag-bars">
+          <div class="frag-bar-wrap">
+            <div class="frag-bar" style="height:28px; background:var(--fragA);"></div>
+            <div class="frag-label" style="color:var(--fragA);">A 40%</div>
+          </div>
+          <div class="frag-bar-wrap">
+            <div class="frag-bar" style="height:22px; background:var(--fragB);"></div>
+            <div class="frag-label" style="color:var(--fragB);">B 35%</div>
+          </div>
+          <div class="frag-bar-wrap">
+            <div class="frag-bar" style="height:16px; background:var(--fragC);"></div>
+            <div class="frag-label" style="color:var(--fragC);">C 25%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIVIDER: INTEGRATION LAYER -->
+    <div class="section-divider">
+      <span class="div-label">Bluetooth Integration</span>
+      <div class="div-line"></div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">3</div>
+        <div class="connector"></div>
+      </div>
+      <div class="step-card s-send">
+        <div class="step-tag">BLE Transmission</div>
+        <div class="step-title">App Sends Command to Bottle</div>
+        <div class="step-desc">
+          When the user picks up the bottle, the <strong>nRF52840 BLE radio</strong> is detected by the phone.
+          The app immediately dispatches an encrypted BLE 5.0 packet carrying the blend ratio.
+          Total transmission time: <strong>under 0.3 seconds.</strong>
+        </div>
+        <div class="ble-packet">
+          <div class="ble-dot"></div>
+          BLE 5.0 → { A: 40, B: 35, C: 25 }
+        </div>
+      </div>
+    </div>
+
+    <!-- DIVIDER: BOTTLE LAYER -->
+    <div class="section-divider">
+      <span class="div-label">Smart Bottle</span>
+      <div class="div-line"></div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">4</div>
+        <div class="connector"></div>
+      </div>
+      <div class="step-card s-bottle">
+        <div class="step-tag">MCU Reception</div>
+        <div class="step-title">The Bottle's Brain Receives the Order</div>
+        <div class="step-desc">
+          The <strong>Nordic nRF52840 microcontroller</strong> inside the bottle receives the BLE packet,
+          decrypts it, and translates each percentage into a precise PWM timing instruction
+          for each of its three micropumps.
+        </div>
+        <div class="pills">
+          <span class="pill pill-white">Nordic nRF52840</span>
+          <span class="pill pill-white">PWM Translation</span>
+          <span class="pill pill-white">3× Pump Drivers</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">5</div>
+        <div class="connector"></div>
+      </div>
+      <div class="step-card s-pump">
+        <div class="step-tag">Piezoelectric Micropumps</div>
+        <div class="step-title">Three Pumps Fire in Sequence</div>
+        <div class="step-desc">
+          Each <strong>piezoelectric micropump</strong> fires for a precisely timed duration matching its ratio:
+          Pump A for 40ms → Pump B for 35ms → Pump C for 25ms.
+          Microliter-level precision ensures the blend is exact every single time — silent, no vibration.
+        </div>
+        <div class="pills">
+          <span class="pill" style="color:var(--fragA); border-color:rgba(245,200,66,0.4); background:rgba(245,200,66,0.08);">Pump A · 40ms</span>
+          <span class="pill" style="color:var(--fragB); border-color:rgba(224,120,32,0.4); background:rgba(224,120,32,0.08);">Pump B · 35ms</span>
+          <span class="pill" style="color:var(--fragC); border-color:rgba(58,143,212,0.4); background:rgba(58,143,212,0.08);">Pump C · 25ms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">6</div>
+        <div class="connector"></div>
+      </div>
+      <div class="step-card s-mix">
+        <div class="step-tag">Mixing Chamber</div>
+        <div class="step-title">Three Fragrances Become One</div>
+        <div class="step-desc">
+          All three flows converge inside the <strong>sealed mixing chamber</strong> at the top of the bottle.
+          The proportions combine into a single unified fragrance blend — the exact scent the AI composed
+          for this moment, this person, this day.
+        </div>
+        <div class="pills">
+          <span class="pill pill-gold">Sealed Chamber</span>
+          <span class="pill pill-gold">Unified Blend</span>
+          <span class="pill pill-gold">Atomizer Ready</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">7</div>
+        <div class="connector"></div>
+      </div>
+      <div class="step-card s-spray">
+        <div class="step-tag">Delivery</div>
+        <div class="step-title">The User Sprays — Perfect, Every Time</div>
+        <div class="step-desc">
+          The user presses the <strong>atomizer head</strong>. The blended fragrance is delivered as a fine mist.
+          Total time from picking up the bottle to spray-ready: <strong>under 1.5 seconds.</strong>
+          The user never made a single decision.
+        </div>
+        <div class="spray-visual">
+          <div class="spray-drop"></div>
+          <div class="spray-drop"></div>
+          <div class="spray-drop"></div>
+          <div class="spray-drop"></div>
+          <div class="spray-drop"></div>
+          <div class="spray-drop"></div>
+          <span class="spray-text">Scent delivered</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 8 -->
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">8</div>
+        <div class="connector"></div>
+      </div>
+      <div class="step-card s-report">
+        <div class="step-tag">Feedback Loop</div>
+        <div class="step-title">Bottle Reports Back — System Learns</div>
+        <div class="step-desc">
+          After each spray, the bottle sends a <strong>confirmation packet</strong> back to the app with updated
+          capsule levels for A, B, and C. The app logs the blend used, the context it was based on,
+          and any user override — feeding the personal ML model to improve every future decision.
+        </div>
+        <div class="pills">
+          <span class="pill pill-green">Capsule Levels Updated</span>
+          <span class="pill pill-green">Usage Logged</span>
+          <span class="pill pill-green">Model Improves</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end flow -->
+
+  <div class="footer">Program Your Presence · AURÉON</div>
+
+</div>
+</body>
+</html>
